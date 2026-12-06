@@ -1,0 +1,148 @@
+---
+/* Masonry gallery with category filter chips and an accessible lightbox.
+   Shows neutral placeholder tiles until real photos are added. */
+import Icon from './Icon.astro';
+import Photo from './Photo.astro';
+import { galleryCategories } from '../data/categories.js';
+import { srcset, largest, placeholderTiles } from '../lib/photos.js';
+
+/* eager: how many photos load immediately (use on /gallery, where the grid is at the top) */
+interface Props { photos: any[]; placeholders?: boolean; eager?: number }
+const { photos, placeholders = true, eager = 0 } = Astro.props;
+const usePlaceholders = photos.length === 0 && placeholders;
+const items = usePlaceholders ? placeholderTiles : photos;
+const present = new Set(items.map((p: any) => p.category));
+const chips = galleryCategories.filter((c) => present.has(c.key));
+const sizes = '(min-width: 1200px) 380px, (min-width: 640px) 45vw, 50vw';
+---
+<div data-gallery>
+  {chips.length > 1 && (
+    <div class="filters" role="group" aria-label="Filter photos by category">
+      <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
+      {chips.map((c) => <button type="button" class="chip" data-filter={c.key} aria-pressed="false">{c.label}</button>)}
+    </div>
+  )}
+  <p class="visually-hidden" aria-live="polite" data-gallery-status></p>
+
+  <ul class="masonry">
+    {usePlaceholders
+      ? items.map((p: any, i: number) => (
+          <li data-cat={p.category} class="reveal" style={`--i:${i % 4}`}>
+            <Photo label={p.label} ratio={p.ratio} />
+          </li>
+        ))
+      : items.map((p: any, i: number) => (
+          <li data-cat={p.category} class={i < eager ? undefined : 'reveal'} style={`--i:${i % 4}`}>
+            <button
+              type="button"
+              class="g-item"
+              data-full={largest(p)}
+              data-srcset={srcset(p)}
+              data-caption={p.caption || p.alt}
+              aria-label={`Open photo: ${p.alt}`}
+            >
+              <Photo photo={p} sizes={sizes} eager={i < eager} priority={i === 0 && eager > 0} />
+              {p.caption && <span class="g-item__cap" aria-hidden="true">{p.caption}</span>}
+            </button>
+          </li>
+        ))}
+  </ul>
+  {usePlaceholders && <p class="gallery-empty">Real photos from our weddings and events will appear here soon.</p>}
+
+  {!usePlaceholders && (
+    <dialog class="lightbox on-dark" aria-label="Photo viewer" data-lightbox>
+      <div class="lightbox__bar">
+        <span class="lightbox__count" data-lb-count></span>
+        <form method="dialog">
+          <button class="close-btn" type="submit" autofocus><Icon name="close" /><span class="visually-hidden">Close photo viewer</span></button>
+        </form>
+      </div>
+      <div class="lightbox__stage" data-lb-stage>
+        <img data-lb-img alt="" sizes="100vw" />
+        <button class="lightbox__nav lightbox__nav--prev" type="button" data-lb-prev><Icon name="chevron-left" /><span class="visually-hidden">Previous photo</span></button>
+        <button class="lightbox__nav lightbox__nav--next" type="button" data-lb-next><Icon name="chevron-right" /><span class="visually-hidden">Next photo</span></button>
+      </div>
+      <p class="lightbox__cap" data-lb-cap aria-live="polite"></p>
+    </dialog>
+  )}
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-gallery]')) {
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const tiles = [...root.querySelectorAll<HTMLLIElement>('.masonry > li')];
+    const status = root.querySelector<HTMLElement>('[data-gallery-status]')!;
+
+    // ----- Filters -----
+    chips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        const f = chip.dataset.filter;
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        let shown = 0;
+        tiles.forEach((t) => {
+          const match = f === 'all' || t.dataset.cat === f;
+          t.hidden = !match;
+          if (match) shown++;
+        });
+        status.textContent = `Showing ${shown} ${shown === 1 ? 'photo' : 'photos'}`;
+        // replay a short fade-in on the photos that are now shown
+        tiles.forEach((t) => t.classList.remove('tile-in'));
+        requestAnimationFrame(() => tiles.forEach((t) => { if (!t.hidden) { t.classList.add('is-visible', 'tile-in'); } }));
+      })
+    );
+
+    // ----- Lightbox -----
+    const dialog = root.querySelector<HTMLDialogElement>('[data-lightbox]');
+    if (!dialog) continue;
+    const img = dialog.querySelector<HTMLImageElement>('[data-lb-img]')!;
+    const cap = dialog.querySelector<HTMLElement>('[data-lb-cap]')!;
+    const count = dialog.querySelector<HTMLElement>('[data-lb-count]')!;
+    let list: HTMLButtonElement[] = [];
+    let index = 0;
+
+    const visibleButtons = () =>
+      tiles.filter((t) => !t.hidden).map((t) => t.querySelector<HTMLButtonElement>('.g-item')!).filter(Boolean);
+
+    const show = (i: number) => {
+      index = (i + list.length) % list.length;
+      const b = list[index];
+      const thumb = b.querySelector('img');
+      img.srcset = b.dataset.srcset || '';
+      img.src = b.dataset.full || '';
+      img.alt = thumb?.alt || '';
+      cap.textContent = b.dataset.caption || '';
+      count.textContent = `${index + 1} / ${list.length}`;
+      // warm up the next photo
+      const next = list[(index + 1) % list.length];
+      if (next?.dataset.full) { const pre = new Image(); pre.sizes = '100vw'; pre.srcset = next.dataset.srcset || ''; }
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('.g-item').forEach((b) =>
+      b.addEventListener('click', () => {
+        list = visibleButtons();
+        show(list.indexOf(b));
+        dialog.showModal();
+      })
+    );
+    dialog.querySelector('[data-lb-prev]')!.addEventListener('click', () => show(index - 1));
+    dialog.querySelector('[data-lb-next]')!.addEventListener('click', () => show(index + 1));
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1); }
+    });
+
+    // Swipe left / right
+    const stage = dialog.querySelector<HTMLElement>('[data-lb-stage]')!;
+    let x0: number | null = null;
+    let y0 = 0;
+    stage.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    stage.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      const dy = e.changedTouches[0].clientY - y0;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(index + (dx < 0 ? 1 : -1));
+      else if (dy > 90 && Math.abs(dy) > Math.abs(dx)) dialog.close(); // swipe down to close
+      x0 = null;
+    }, { passive: true });
+  }
+</script>

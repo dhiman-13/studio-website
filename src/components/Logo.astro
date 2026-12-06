@@ -1,0 +1,17 @@
+---
+/* Text logo with a small gold aperture mark. Replace this file's markup with
+   an <img> when the real logo is ready. */
+import { site } from '../data/site.js';
+import { aperturePath } from '../lib/aperture.js';
+const d = aperturePath();
+---
+<a href="/" class="logo">
+  <svg viewBox="-16 -16 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+    <circle r="14" />
+    <path d={d} />
+  </svg>
+  <span class="logo__text">
+    <span class="logo__name">{site.name}</span>
+    <span class="logo__hi hi" lang="hi">{site.nameHindi}</span>
+  </span>
+</a>

@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site, isSet, telLink, addressLine } from '../data/site.js';
+---
+<BaseLayout
+  title={`Privacy Policy | ${site.name}, Raiwali`}
+  description={`How the ${site.name} website handles your information. No tracking, no cookies set by us, and enquiries go directly to WhatsApp.`}
+  bodyClass="page-top"
+>
+  <div class="page-hero on-dark">
+    <div class="container"><h1>Privacy Policy</h1></div>
+  </div>
+  <section class="section">
+    <div class="container prose">
+      <p>This website belongs to {site.name}, {addressLine()}. We keep things simple and collect as little as possible.</p>
+
+      <h2>What we collect</h2>
+      <p>This website does not have accounts, does not store your details and does not use analytics or advertising trackers. We do not set cookies.</p>
+
+      <h2>Enquiry form</h2>
+      <p>When you use the enquiry form, your details are not sent to this website. Your browser simply opens WhatsApp with a ready-made message. You can read or change it before sending. Once you send it, the message is handled by WhatsApp under its own privacy policy, and we use it only to reply to your enquiry.</p>
+
+      <h2>Photos of you</h2>
+      <p>If you would like a photo of you removed from this website, call or WhatsApp us and we will remove it.</p>
+
+      <h2>Other services on this page</h2>
+      <p>The map is provided by Google Maps, and our films are played from YouTube. YouTube videos only load when you press play. These services may set their own cookies under their own privacy policies.</p>
+
+      <h2>Contact</h2>
+      <p>Questions? Call us at <a href={telLink}>{site.phone.display}</a>{isSet(site.email) && <> or email <a href={`mailto:${site.email}`}>{site.email}</a></>}.</p>
+    </div>
+  </section>
+</BaseLayout>

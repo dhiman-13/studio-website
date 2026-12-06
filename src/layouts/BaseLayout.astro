@@ -1,0 +1,111 @@
+---
+import '@fontsource/mukta/latin-400.css';
+import '@fontsource/mukta/latin-500.css';
+import '@fontsource/mukta/latin-600.css';
+import '@fontsource/cormorant-garamond/latin-600.css';
+import '@fontsource/cormorant-garamond/latin-700.css';
+import '@fontsource/cormorant-garamond/latin-600-italic.css';
+import '../styles/global.css';
+import muktaFont from '@fontsource/mukta/files/mukta-latin-400-normal.woff2?url';
+import cormorantFont from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-700-normal.woff2?url';
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ContactBar from '../components/ContactBar.astro';
+import { site } from '../data/site.js';
+import { localBusinessSchema } from '../lib/schema.js';
+
+interface Props {
+  title: string;
+  description: string;
+  overlayHeader?: boolean;
+  noindex?: boolean;
+  preloadImage?: { srcset: string; sizes: string; href: string };
+  bodyClass?: string;
+}
+const { title, description, overlayHeader = false, noindex = false, preloadImage, bodyClass } = Astro.props;
+
+const base = site.url.replace(/\/$/, '');
+const canonical = new URL(Astro.url.pathname, base + '/').href;
+const ogImage = `${base}/og-image.jpg`;
+const schema = localBusinessSchema(ogImage);
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content="#5A0F1E" />
+
+    <link rel="preload" href={cormorantFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={muktaFont} as="font" type="font/woff2" crossorigin />
+    {preloadImage && (
+      <link rel="preload" as="image" href={preloadImage.href} imagesrcset={preloadImage.srcset} imagesizes={preloadImage.sizes} fetchpriority="high" />
+    )}
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <!-- Open Graph / WhatsApp / Facebook share card -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name}, wedding and event photography in Raiwali, Ambala`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- Local signals -->
+    <meta name="geo.region" content="IN-HR" />
+    <meta name="geo.placename" content={`${site.address.village}, ${site.address.district}`} />
+    <meta name="geo.position" content={`${site.geo.lat};${site.geo.lng}`} />
+    <meta name="ICBM" content={`${site.geo.lat}, ${site.geo.lng}`} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <style is:global>
+      /* Tiny Hindi-only font made by scripts/subset-hindi-font.mjs */
+      @font-face {
+        font-family: 'Mukta';
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url('/fonts/mukta-hindi-400.woff2') format('woff2');
+        unicode-range: U+0900-097F, U+200C-200D, U+25CC;
+      }
+    </style>
+  </head>
+  <body class={bodyClass}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header overlay={overlayHeader} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <ContactBar />
+    <script>
+      // Gentle fade-in as sections scroll into view
+      const items = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+        }, { rootMargin: '0px 0px -8% 0px' });
+        items.forEach((el) => io.observe(el));
+      } else {
+        items.forEach((el) => el.classList.add('is-visible'));
+      }
+    </script>
+  </body>
+</html>

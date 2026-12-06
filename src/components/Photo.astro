@@ -1,0 +1,39 @@
+---
+/* Responsive photo from gallery.json, or a neutral placeholder block
+   ("Wedding photo" + camera icon) when no real photo is available. */
+import Icon from './Icon.astro';
+import { srcset, photoUrl } from '../lib/photos.js';
+
+interface Props {
+  photo?: any;
+  sizes?: string;
+  label?: string; // placeholder text
+  ratio?: string; // placeholder aspect ratio, e.g. "4/5"
+  eager?: boolean;
+  priority?: boolean; // fetchpriority=high, for the main (LCP) image only
+  dark?: boolean;
+  class?: string;
+}
+const { photo, sizes = '100vw', label = 'Photo', ratio = '4/3', eager = false, priority = false, dark = false, class: className } = Astro.props;
+const mid = photo ? photo.widths.find((w: number) => w >= 960) ?? photo.widths.at(-1) : 0;
+---
+{photo ? (
+  <img
+    class={className}
+    src={photoUrl(photo, mid)}
+    srcset={srcset(photo)}
+    sizes={sizes}
+    width={photo.width}
+    height={photo.height}
+    alt={photo.alt}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : undefined}
+    decoding="async"
+    style={`background-color:${photo.color}`}
+  />
+) : (
+  <div class:list={['ph', { 'ph--dark': dark }, className]} style={`aspect-ratio:${ratio}`} role="img" aria-label={`${label} (placeholder)`}>
+    <Icon name="camera" />
+    <span aria-hidden="true">{label}</span>
+  </div>
+)}

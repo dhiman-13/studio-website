@@ -1,0 +1,28 @@
+{
+  "name": "sk-studio-raiwali",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Website for S.K. Studio, Raiwali (Ambala, Haryana) - wedding & event photography",
+  "scripts": {
+    "dev": "node scripts/subset-hindi-font.mjs && astro dev",
+    "photos": "node scripts/optimize-images.mjs",
+    "brand-images": "node scripts/make-brand-images.mjs",
+    "build": "node scripts/optimize-images.mjs && node scripts/subset-hindi-font.mjs && astro build",
+    "preview": "astro preview",
+    "check-config": "node scripts/check-config.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/mukta": "^5.3.1",
+    "astro": "^6.4.8"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6",
+    "subset-font": "^2.10.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

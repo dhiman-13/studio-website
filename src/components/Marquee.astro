@@ -1,0 +1,14 @@
+---
+/* Slow scrolling ribbon of services (decorative; the services are listed in full below) */
+const words = ['Weddings', 'Pre-Wedding Shoots', 'Candid Moments', 'Cinematic Films', 'Live Streaming', 'Roka & Engagements', 'Albums & Frames'];
+const row = [...words, ...words];
+---
+<div class="marquee on-dark" aria-hidden="true">
+  <div class="marquee__track">
+    {[0, 1].map(() => (
+      <ul>
+        {row.map((w) => <li>{w}<span class="marquee__star">✦</span></li>)}
+      </ul>
+    ))}
+  </div>
+</div>

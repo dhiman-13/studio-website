@@ -1,0 +1,31 @@
+---
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { site, waLink } from '../data/site.js';
+---
+<section id="services" class="section" aria-labelledby="services-title">
+  <div class="container">
+    <SectionHead eyebrow="Our services" title="Everything Your Celebration Needs" id="services-title">
+      <p class="lead">Wedding photography, cinematic films, live streaming, albums and frames: one trusted team from the roka to the vidaai.</p>
+    </SectionHead>
+    <ul class="services-grid">
+      {site.services.map((s, i) => (
+        <li class="reveal" style={`--i:${i % 3}`}>
+          <article class:list={['service-card', { 'service-card--star': s.icon === 'live' }]}>
+            <span class="service-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <Icon name={s.icon} draw class="service-icon" />
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+            <a class="text-link" href={waLink(`Hello S.K. Studio, I would like to enquire about ${s.title}.`)} target="_blank" rel="noopener">
+              Enquire<span class="visually-hidden"> about {s.title} on WhatsApp</span> <Icon name="arrow" class="arrow" />
+            </a>
+          </article>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .text-link :global(.arrow) { width: 18px; height: 18px; transition: transform 0.2s; }
+  .text-link:hover :global(.arrow) { transform: translateX(3px); }
+</style>

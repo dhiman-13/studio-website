@@ -1,0 +1,12 @@
+---
+/* Floating WhatsApp button (all screens) + slim Call | WhatsApp bar (phones only) */
+import Icon from './Icon.astro';
+import { waLink, telLink } from '../data/site.js';
+---
+<a class="wa-float" href={waLink()} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
+  <Icon name="whatsapp" />
+</a>
+<nav class="mobile-bar" aria-label="Quick contact">
+  <a href={telLink}><Icon name="phone" /> Call</a>
+  <a href={waLink()} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp</a>
+</nav>

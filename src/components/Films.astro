@@ -1,0 +1,57 @@
+---
+/* YouTube films with a "lite" embed: only a thumbnail loads until the
+   visitor presses play, which keeps the page fast. */
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { films, youtubeLink } from '../data/site.js';
+const placeholders = ['Wedding highlight film', 'Pre-wedding film', 'Full wedding film'];
+---
+<section id="films" class="section section--rose" aria-labelledby="films-title">
+  <div class="container">
+    <SectionHead eyebrow="Cinematic films" title="Wedding Films &amp; Highlights" id="films-title">
+      <p class="lead">Full-length wedding films and short highlight films, edited at our studio in Raiwali.</p>
+    </SectionHead>
+
+    <ul class="films-grid">
+      {films.length > 0
+        ? films.slice(0, 6).map((f, i) => (
+            <li class="film reveal" style={`--i:${i % 3}`}>
+              <button class="lite-yt" type="button" data-yt={f.id} data-title={f.title}>
+                <img src={`https://i.ytimg.com/vi/${f.id}/hqdefault.jpg`} alt="" width="480" height="360" loading="lazy" decoding="async" />
+                <span class="lite-yt__play"><Icon name="play" /></span>
+                <span class="visually-hidden">Play video: {f.title}</span>
+              </button>
+              <h3>{f.title}</h3>
+            </li>
+          ))
+        : placeholders.map((t, i) => (
+            <li class="film reveal" style={`--i:${i}`}>
+              <div class="ph film-ph" role="img" aria-label={`${t} (placeholder)`}>
+                <Icon name="film" /><span aria-hidden="true">{t}: coming soon</span>
+              </div>
+              <h3>{t}</h3>
+            </li>
+          ))}
+    </ul>
+    <p class="center">
+      <a class="btn btn--maroon" href={youtubeLink} target="_blank" rel="noopener"><Icon name="youtube" /> Watch more on YouTube</a>
+    </p>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-yt]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${btn.dataset.yt}?autoplay=1&rel=0`;
+      iframe.title = btn.dataset.title || 'YouTube video';
+      iframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      const wrap = document.createElement('div');
+      wrap.className = 'lite-yt';
+      wrap.append(iframe);
+      btn.replaceWith(wrap);
+      iframe.focus();
+    })
+  );
+</script>

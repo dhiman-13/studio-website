@@ -1,0 +1,31 @@
+---
+import Icon from './Icon.astro';
+import Photo from './Photo.astro';
+import { waLink } from '../data/site.js';
+import { streamingPhoto } from '../lib/photos.js';
+const photo = streamingPhoto();
+---
+<section id="live-streaming" class="section section--maroon on-dark" aria-labelledby="live-title">
+  <div class="container live-grid">
+    <div class="reveal">
+      <span class="eyebrow">Live streaming of weddings in Haryana</span>
+      <h2 id="live-title">Family abroad? They won't miss a single phera.</h2>
+      <div class="rule rule--left" aria-hidden="true"><span></span></div>
+      <p class="lead" style="margin-inline:0">
+        Grandparents in another city, cousins in Canada or Australia: we stream your wedding live in HD,
+        so everyone you love can watch every ritual as it happens.
+      </p>
+      <ol class="steps">
+        <li style="--i:1"><div><strong>We set up HD cameras</strong><span>Our team covers the mandap, stage and key moments with live cameras.</span></div></li>
+        <li style="--i:2"><div><strong>You share the private link</strong><span>We give you one link. Send it to family on WhatsApp.</span></div></li>
+        <li style="--i:3"><div><strong>Family watches live from anywhere</strong><span>On a phone, laptop or smart TV, in India or abroad.</span></div></li>
+      </ol>
+      <a class="btn btn--gold" href={waLink('Hello S.K. Studio, I would like to ask about live streaming for my wedding/event.')} target="_blank" rel="noopener">
+        <Icon name="whatsapp" /> Ask about live streaming
+      </a>
+    </div>
+    <div class="live-photo ornate reveal">
+      <Photo photo={photo} label="Live streaming setup photo" ratio="4/3" dark sizes="(min-width: 960px) 560px, 100vw" />
+    </div>
+  </div>
+</section>

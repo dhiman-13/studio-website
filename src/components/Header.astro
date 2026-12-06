@@ -1,0 +1,75 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site, waLink, telLink } from '../data/site.js';
+
+interface Props { overlay?: boolean }
+const { overlay = false } = Astro.props;
+
+const navItems = [
+  { href: '/', label: 'Home' },
+  { href: '/#services', label: 'Services' },
+  { href: '/#gallery', label: 'Gallery' },
+  { href: '/#films', label: 'Films' },
+  { href: '/#live-streaming', label: 'Live Streaming' },
+  { href: '/#about', label: 'About' },
+  { href: '/#contact', label: 'Contact' },
+];
+---
+<header class="site-header" data-solid={overlay ? 'false' : 'true'} data-overlay={overlay ? '' : undefined}>
+  <div class="container site-header__inner">
+    <Logo />
+    <nav class="nav" aria-label="Main">
+      <ul>
+        {navItems.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="btn btn--outline header-cta" href={waLink()} target="_blank" rel="noopener">
+      <Icon name="whatsapp" /> Enquire Now
+    </a>
+    <button class="menu-btn" type="button" aria-haspopup="dialog" aria-controls="mobile-menu" data-menu-open>
+      <Icon name="menu" /><span class="visually-hidden">Open menu</span>
+    </button>
+  </div>
+</header>
+
+<dialog id="mobile-menu" class="mobile-menu on-dark" aria-label="Menu">
+  <div class="mobile-menu__top">
+    <Logo />
+    <form method="dialog">
+      <button class="close-btn" type="submit" autofocus><Icon name="close" /><span class="visually-hidden">Close menu</span></button>
+    </form>
+  </div>
+  <nav aria-label="Mobile">
+    <ul>
+      {navItems.map((item) => <li><a href={item.href} data-menu-link>{item.label}</a></li>)}
+    </ul>
+  </nav>
+  <div class="mobile-menu__foot">
+    <a class="btn btn--ghost-light" href={telLink}><Icon name="phone" /> Call</a>
+    <a class="btn btn--wa" href={waLink()} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp</a>
+  </div>
+</dialog>
+
+<script>
+  const header = document.querySelector<HTMLElement>('.site-header')!;
+  const menu = document.getElementById('mobile-menu') as HTMLDialogElement;
+
+  // Transparent header over the hero; solid once the page scrolls
+  if (header.hasAttribute('data-overlay')) {
+    let ticking = false;
+    const update = () => {
+      header.dataset.solid = String(window.scrollY > 40);
+      ticking = false;
+    };
+    window.addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    requestAnimationFrame(update); // first check after layout, to avoid a forced reflow on load
+  }
+
+  document.querySelector('[data-menu-open]')?.addEventListener('click', () => menu.showModal());
+  menu.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => menu.close()));
+  // Close the menu if the screen becomes wide enough for the desktop nav
+  matchMedia('(min-width: 1100px)').addEventListener('change', (e) => { if (e.matches && menu.open) menu.close(); });
+</script>

@@ -1,0 +1,130 @@
+---
+import Icon from './Icon.astro';
+import { site, waLink, telLink } from '../data/site.js';
+import { srcset, photoUrl } from '../lib/photos.js';
+import { aperturePath } from '../lib/aperture.js';
+
+interface Props { slides: any[] }
+const { slides } = Astro.props;
+const dateMessage = 'Hello S.K. Studio, I would like to check if you are free on my event date.\nEvent: \nDate: \nPlace: ';
+---
+<section class="hero" aria-labelledby="hero-title" data-hero>
+  {slides.length > 0 ? (
+    <div class="hero__slides" aria-live="off">
+      {slides.map((p, i) => (
+        <div class:list={['hero__slide', { 'is-active': i === 0 }]} aria-hidden={i === 0 ? undefined : 'true'}>
+          <img
+            src={photoUrl(p, p.widths.find((w: number) => w >= 960) ?? p.widths.at(-1))}
+            srcset={srcset(p)}
+            sizes="100vw"
+            width={p.width}
+            height={p.height}
+            alt={p.alt}
+            loading={i === 0 ? 'eager' : 'lazy'}
+            fetchpriority={i === 0 ? 'high' : 'low'}
+            decoding={i === 0 ? 'sync' : 'async'}
+            style={`background-color:${p.color}`}
+          />
+        </div>
+      ))}
+    </div>
+  ) : (
+    <div class="hero__placeholder" aria-hidden="true">
+      <svg viewBox="-16 -16 32 32" fill="none" stroke="currentColor" stroke-width="0.35"><circle r="14" /><path d={aperturePath()} /></svg>
+      <span class="hero__ph-label">Hero photo</span>
+    </div>
+  )}
+
+  <div class="container on-dark">
+    <div class="hero__content">
+      <p class="badge-live"><span class="badge-live__dot" aria-hidden="true"></span> HD live streaming for family far away</p>
+      <h1 id="hero-title">
+        <span class="hero__kicker">Wedding Photographers &amp; Filmmakers</span>
+        <span class="hero__title">Your story, <em>beautifully</em> told.</span>
+      </h1>
+      <p class="hero__sub">
+        Enjoy every moment of your wedding. For {site.yearsExperience} years we have captured the rituals, the laughter
+        and the people you love in candid photographs, cinematic films and albums you will treasure for a lifetime.
+      </p>
+      <p class="hero__hi hi" lang="hi">{site.heroHindiLine}</p>
+      <div class="btn-row">
+        <a class="btn btn--gold" href={waLink(dateMessage)} target="_blank" rel="noopener"><Icon name="whatsapp" /> Check Your Date</a>
+        <a class="btn btn--ghost-light" href={telLink}><Icon name="phone" /> Call {site.phone.display}</a>
+      </div>
+    </div>
+  </div>
+
+  {slides.length > 1 && (
+    <div class="hero__controls on-dark">
+      <span class="hero__count" aria-hidden="true"><b data-slide-num>01</b> / {String(slides.length).padStart(2, '0')}</span>
+      {slides.map((_, i) => (
+        <button class="hero__dot" type="button" data-dot={i} aria-label={`Show photo ${i + 1} of ${slides.length}`} aria-current={i === 0 ? 'true' : 'false'}><span></span></button>
+      ))}
+      <button class="hero__pause" type="button" data-pause aria-label="Pause slideshow">
+        <span data-icon-pause><Icon name="pause" /></span>
+        <span data-icon-play hidden><Icon name="play" /></span>
+      </button>
+    </div>
+  )}
+</section>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const slides = hero ? [...hero.querySelectorAll<HTMLElement>('.hero__slide')] : [];
+
+  if (hero && slides.length > 1) {
+    const dots = [...hero.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const pauseBtn = hero.querySelector<HTMLButtonElement>('[data-pause]')!;
+    const DELAY = 6000;
+    let index = 0;
+    let timer: number | undefined;
+    let userPaused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let hoverPaused = false;
+
+    const show = (i: number) => {
+      index = (i + slides.length) % slides.length;
+      slides.forEach((s, n) => {
+        s.classList.toggle('is-active', n === index);
+        if (n === index) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
+      });
+      dots.forEach((d, n) => d.setAttribute('aria-current', String(n === index)));
+      const num = hero.querySelector('[data-slide-num]');
+      if (num) num.textContent = String(index + 1).padStart(2, '0');
+    };
+    const stop = () => { clearInterval(timer); timer = undefined; };
+    const start = () => {
+      stop();
+      if (!userPaused && !hoverPaused && !document.hidden) timer = window.setInterval(() => show(index + 1), DELAY);
+    };
+    const restart = () => start();
+    const setPaused = (paused: boolean) => {
+      userPaused = paused;
+      pauseBtn.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+      pauseBtn.querySelector<HTMLElement>('[data-icon-pause]')!.hidden = paused;
+      pauseBtn.querySelector<HTMLElement>('[data-icon-play]')!.hidden = !paused;
+      start();
+    };
+
+    dots.forEach((d) => d.addEventListener('click', () => { show(Number(d.dataset.dot)); restart(); }));
+    pauseBtn.addEventListener('click', () => setPaused(!userPaused));
+    hero.addEventListener('mouseenter', () => { hoverPaused = true; stop(); });
+    hero.addEventListener('mouseleave', () => { hoverPaused = false; start(); });
+    hero.addEventListener('focusin', () => { hoverPaused = true; stop(); });
+    hero.addEventListener('focusout', (e) => { if (!hero.contains(e.relatedTarget as Node)) { hoverPaused = false; start(); } });
+    document.addEventListener('visibilitychange', start);
+
+    // Swipe on touch screens
+    let x0: number | null = null;
+    let y0 = 0;
+    hero.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    hero.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      const dy = e.changedTouches[0].clientY - y0;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { show(index + (dx < 0 ? 1 : -1)); restart(); }
+      x0 = null;
+    }, { passive: true });
+
+    setPaused(userPaused);
+  }
+</script>

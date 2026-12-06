@@ -1,0 +1,11 @@
+---
+/* `title` may contain simple HTML, e.g. <span class="nowrap">Pre-Wedding</span> */
+interface Props { eyebrow: string; title: string; id?: string; left?: boolean }
+const { eyebrow, title, id, left = false } = Astro.props;
+---
+<div class="section-head reveal" style={left ? 'text-align:left;margin-inline:0' : undefined}>
+  <span class="eyebrow">{eyebrow}</span>
+  <h2 id={id} set:html={title} />
+  <div class:list={['rule', { 'rule--left': left }]} aria-hidden="true"><span></span></div>
+  <slot />
+</div>

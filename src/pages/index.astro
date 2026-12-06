@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import Services from '../components/Services.astro';
+import LiveStreaming from '../components/LiveStreaming.astro';
+import SectionHead from '../components/SectionHead.astro';
+import GalleryGrid from '../components/GalleryGrid.astro';
+import Films from '../components/Films.astro';
+import About from '../components/About.astro';
+import Areas from '../components/Areas.astro';
+import Reviews from '../components/Reviews.astro';
+import Contact from '../components/Contact.astro';
+import Icon from '../components/Icon.astro';
+import PromiseSection from '../components/Promise.astro';
+import Marquee from '../components/Marquee.astro';
+import Process from '../components/Process.astro';
+import CtaBand from '../components/CtaBand.astro';
+import QuickCheck from '../components/QuickCheck.astro';
+import Faq from '../components/Faq.astro';
+import { site } from '../data/site.js';
+import { heroPhotos, featuredPhotos, srcset, photoUrl } from '../lib/photos.js';
+
+const slides = heroPhotos(4);
+const first = slides[0];
+const preloadImage = first
+  ? { href: photoUrl(first, first.widths.find((w: number) => w >= 960) ?? first.widths.at(-1)), srcset: srcset(first), sizes: '100vw' }
+  : undefined;
+const featured = featuredPhotos(12);
+---
+<BaseLayout
+  title={`${site.name} | Wedding Photographers & Filmmakers, Ambala · Panchkula · Chandigarh`}
+  description={`${site.name}: ${site.yearsExperience} years of wedding & pre-wedding photography, cinematic films, HD live streaming and photo frames across Ambala, Panchkula & Chandigarh.`}
+  overlayHeader
+  preloadImage={preloadImage}
+>
+  <Hero slides={slides} />
+  <QuickCheck />
+  <PromiseSection />
+  <Marquee />
+  <Services />
+  <LiveStreaming />
+
+  <section id="gallery" class="section" aria-labelledby="gallery-title">
+    <div class="container">
+      <SectionHead eyebrow="Our work" title="Moments We've Captured" id="gallery-title">
+        <p class="lead">A few favourite moments from weddings, pre-wedding shoots and family celebrations.</p>
+      </SectionHead>
+      <GalleryGrid photos={featured} />
+      <p class="center"><a class="text-link" href="/gallery">View full gallery <Icon name="arrow" class="arr" /></a></p>
+    </div>
+  </section>
+
+  <Films />
+  <Process />
+  <About />
+  <Areas />
+  <Reviews />
+  <Faq />
+  <CtaBand />
+  <Contact />
+</BaseLayout>
+<style>
+  .text-link :global(.arr) { width: 18px; height: 18px; }
+</style>

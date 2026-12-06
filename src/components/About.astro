@@ -1,0 +1,74 @@
+---
+import Photo from './Photo.astro';
+import { site, isSet } from '../data/site.js';
+import { ownerPhoto } from '../lib/photos.js';
+
+const owner = ownerPhoto();
+// Only facts from the config are shown: nothing is invented.
+const stats = [
+  { big: site.yearsExperience, label: 'years of experience' },
+  isSet(site.weddingsCount) ? { big: `${site.weddingsCount}+`, label: 'weddings photographed' } : null,
+  { big: 'Live', label: 'HD streaming of weddings' },
+  { big: 'In-studio', label: 'photo frames made in Raiwali' },
+].filter(Boolean);
+---
+<section id="about" class="section" aria-labelledby="about-title">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-photo ornate reveal">
+        <Photo photo={owner} label={isSet(site.ownerName) ? `Photo of ${site.ownerName}` : 'Owner photo'} ratio="4/5" sizes="(min-width: 900px) 440px, 90vw" />
+      </div>
+      <div class="about-text reveal">
+        <span class="eyebrow">About the studio</span>
+        <h2 id="about-title">A Family Studio with {site.yearsExperience} Years of Stories</h2>
+        <div class="rule rule--left" aria-hidden="true"><span></span></div>
+        <p>
+          {site.name} is a family-run photo studio in Raiwali, in the Shahzadpur tehsil of Ambala district.
+          For more than {site.yearsExperience.replace('+', '')} years{isSet(site.foundedYear) && ` (since ${site.foundedYear})`}, families from our village and the towns around it have trusted us
+          with their weddings, rokas and celebrations.
+        </p>
+        <p>
+          We cover weddings across Ambala, Panchkula and Chandigarh with traditional and candid photography,
+          cinematic films and HD live streaming. We also print photos, design wedding albums and make photo frames at our own studio.
+        </p>
+        {isSet(site.ownerName) && (
+          <p class="owner">{site.ownerName}<small>Owner &amp; photographer, {site.name}</small></p>
+        )}
+      </div>
+    </div>
+    <ul class="stats on-dark reveal" aria-label="Studio highlights">
+      {stats.map((s: any, i: number) => {
+        const m = String(s.big).match(/^(\d+)(\D*)$/);
+        return (
+          <li style={`--i:${i}`}>
+            {m ? <b data-count={m[1]} data-suffix={m[2]}>{s.big}</b> : <b class="stat-word">{s.big}</b>}
+            <span>{s.label}</span>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<script>
+  // Numbers count up from 0 when the highlights scroll into view
+  const nums = [...document.querySelectorAll<HTMLElement>('[data-count]')];
+  if (nums.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const run = (el: HTMLElement) => {
+      const target = Number(el.dataset.count);
+      const suffix = el.dataset.suffix || '';
+      const t0 = performance.now();
+      const dur = 1600;
+      const step = (t: number) => {
+        const p = Math.min(1, (t - t0) / dur);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))) + suffix;
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { run(e.target as HTMLElement); io.unobserve(e.target); }
+    }, { threshold: 0.6 });
+    nums.forEach((el) => io.observe(el));
+  }
+</script>

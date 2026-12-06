@@ -1,0 +1,48 @@
+---
+/* Reviews come ONLY from src/data/reviews.json (real customer reviews).
+   Format: [{ "name": "…", "text": "…", "rating": 5, "date": "2025-02-14" }]
+   While the list is empty, a "leave us a review" call-to-action is shown. */
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import reviews from '../data/reviews.json';
+import { reviewLink } from '../data/site.js';
+
+const list = (reviews as any[]).filter((r) => r && r.name && r.text);
+const fmt = (d: string) => {
+  const date = new Date(d);
+  return isNaN(+date) ? d : date.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+};
+const rating = (n: number) => Math.max(0, Math.min(5, Math.round(Number(n) || 0)));
+---
+<section id="reviews" class="section" aria-labelledby="reviews-title">
+  <div class="container">
+    <SectionHead eyebrow="Kind words" title="What Families Say" id="reviews-title" />
+    {list.length > 0 ? (
+      <>
+        <ul class="reviews-grid">
+          {list.map((r) => (
+            <li class="reveal">
+              <figure class="review">
+                {r.rating && (
+                  <div class="stars" role="img" aria-label={`Rated ${rating(r.rating)} out of 5`}>
+                    {Array.from({ length: rating(r.rating) }, () => <Icon name="star" />)}
+                  </div>
+                )}
+                <blockquote><p>{r.text}</p></blockquote>
+                <figcaption>{r.name}{r.date && <time datetime={r.date}>{fmt(r.date)}</time>}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+        <p class="center"><a class="btn btn--outline" href={reviewLink} target="_blank" rel="noopener">Leave us a review on Google</a></p>
+      </>
+    ) : (
+      <div class="review-cta reveal">
+        <div class="stars" aria-hidden="true">{Array.from({ length: 5 }, () => <Icon name="star" />)}</div>
+        <h3>Happy with our work?</h3>
+        <p>Leave us a review on Google. It helps other families find a photographer they can trust.</p>
+        <a class="btn btn--maroon" href={reviewLink} target="_blank" rel="noopener">Leave us a review on Google</a>
+      </div>
+    )}
+  </div>
+</section>

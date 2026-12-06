@@ -1,0 +1,58 @@
+---
+/* "Is your date free?" bar under the hero: three quick fields, sends a WhatsApp message */
+import Icon from './Icon.astro';
+import { site, waLink } from '../data/site.js';
+const events = ['Wedding', 'Pre-wedding shoot', 'Roka / Ring ceremony', 'Event / Function', 'Live streaming'];
+---
+<section class="quick" aria-labelledby="quick-title">
+  <div class="container">
+    <form class="quick__card" data-quick data-wa={site.whatsapp} data-studio={site.name} action={waLink()} target="_blank">
+      <div class="quick__intro">
+        <h2 id="quick-title">Is your date <em>free?</em></h2>
+        <p>Ask us on WhatsApp in seconds.</p>
+      </div>
+      <label class="quick__field">
+        <span>Event</span>
+        <select name="type">
+          {events.map((e) => <option>{e}</option>)}
+        </select>
+      </label>
+      <label class="quick__field">
+        <span>Date</span>
+        <input type="date" name="date" data-min-today />
+      </label>
+      <label class="quick__field">
+        <span>City / venue</span>
+        <input type="text" name="place" placeholder="e.g. Panchkula" autocomplete="address-level2" />
+      </label>
+      <button class="btn btn--gold quick__btn" type="submit"><Icon name="whatsapp" /> Check on WhatsApp</button>
+    </form>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-quick]');
+  if (form) {
+    const dateInput = form.querySelector<HTMLInputElement>('[data-min-today]');
+    if (dateInput) {
+      const t = new Date();
+      dateInput.min = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+    }
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const get = (k: string) => String(data.get(k) || '').trim();
+      let when = 'my event date';
+      if (get('date')) {
+        const d = new Date(get('date') + 'T00:00');
+        when = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+      }
+      const lines = [`Hello ${form.dataset.studio}, are you available on ${when}?`, `Event: ${get('type')}`];
+      if (get('place')) lines.push(`Venue: ${get('place')}`);
+      const url = `https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(lines.join('\n'))}`;
+      const win = window.open(url, '_blank');
+      if (win) win.opener = null;
+      else window.location.href = url;
+    });
+  }
+</script>

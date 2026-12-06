@@ -1,0 +1,174 @@
+---
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { site, isSet, addressLine, telLink, waLink, directionsLink, mapEmbedSrc } from '../data/site.js';
+
+const eventTypes = [
+  'Wedding', 'Pre-wedding shoot', 'Ring ceremony / Roka / Engagement', 'Live streaming',
+  'Birthday / Anniversary', 'Jagran / Religious event', 'School / Village function',
+  'Photo frames', 'Prints / Album', 'Other',
+];
+const a = site.address;
+---
+<section id="contact" class="section section--rose" aria-labelledby="contact-title">
+  <div class="container">
+    <SectionHead eyebrow="Contact & visit" title="Let's Plan Your Celebration" id="contact-title">
+      <p class="lead">Call, WhatsApp or visit our studio in Raiwali (Ambala) to check dates and plan your coverage.</p>
+    </SectionHead>
+
+    <div class="contact-grid">
+      <div class="reveal">
+        <ul class="info-list">
+          <li>
+            <span class="ico"><Icon name="pin" /></span>
+            <div><b>Address</b><span>{addressLine()}</span>
+              {isSet(a.landmark) && <span style="display:block">Landmark: {a.landmark}</span>}
+              <span style="display:block;color:var(--muted);font-size:.95rem">Plus code: {site.plusCode}</span>
+            </div>
+          </li>
+          <li>
+            <span class="ico"><Icon name="clock" /></span>
+            <div><b>Hours</b><span>{isSet(site.hours.text) ? site.hours.text : 'Please call or WhatsApp to confirm timings before visiting.'}</span></div>
+          </li>
+          <li>
+            <span class="ico"><Icon name="phone" /></span>
+            <div><b>Phone</b><a href={telLink}>{site.phone.display}</a></div>
+          </li>
+          <li>
+            <span class="ico"><Icon name="whatsapp" /></span>
+            <div><b>WhatsApp</b><a href={waLink()} target="_blank" rel="noopener">{site.phone.display}</a></div>
+          </li>
+          {isSet(site.email) && (
+            <li>
+              <span class="ico"><Icon name="mail" /></span>
+              <div><b>Email</b><a href={`mailto:${site.email}`}>{site.email}</a></div>
+            </li>
+          )}
+        </ul>
+        <div class="btn-row">
+          <a class="btn btn--maroon" href={directionsLink} target="_blank" rel="noopener"><Icon name="directions" /> Get Directions</a>
+          <a class="btn btn--outline" href={telLink}><Icon name="phone" /> Call Now</a>
+        </div>
+      </div>
+
+      <div class="map-frame reveal">
+        <iframe
+          src={mapEmbedSrc}
+          title={`Map showing ${site.name}, ${a.village}, ${a.district}`}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </div>
+
+    <div class="form-card reveal">
+      <h3 id="enquiry-title">Send an enquiry on WhatsApp</h3>
+      <p class="form-note" style="margin-bottom:1.25rem">Fill in the details and press the button. WhatsApp opens with your message ready to send. Nothing is stored on this website.</p>
+      <form id="enquiry-form" aria-labelledby="enquiry-title" novalidate data-wa={site.whatsapp} data-studio={site.name}>
+        <div class="form-grid">
+          <div class="field">
+            <label for="f-name">Your name</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="80" data-error="f-name-err" />
+            <span class="error-msg" id="f-name-err">Please enter your name.</span>
+          </div>
+          <div class="field">
+            <label for="f-phone">Mobile number</label>
+            <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" required
+              placeholder="98765 43210" data-error="f-phone-err" />
+            <span class="error-msg" id="f-phone-err">Please enter a valid 10-digit Indian mobile number.</span>
+          </div>
+          <div class="field">
+            <label for="f-type">Event type</label>
+            <select id="f-type" name="type" required data-error="f-type-err">
+              <option value="">Choose one…</option>
+              {eventTypes.map((t) => <option>{t}</option>)}
+            </select>
+            <span class="error-msg" id="f-type-err">Please choose the type of event.</span>
+          </div>
+          <div class="field">
+            <label for="f-date">Event date <span class="opt">(optional)</span></label>
+            <input id="f-date" name="date" type="date" />
+          </div>
+          <div class="field field--full">
+            <label for="f-place">Event location <span class="opt">(optional)</span></label>
+            <input id="f-place" name="place" type="text" placeholder="e.g. Barwala, Panchkula" maxlength="120" />
+          </div>
+          <div class="field field--full">
+            <label for="f-msg">Message <span class="opt">(optional)</span></label>
+            <textarea id="f-msg" name="message" rows="4" maxlength="800" placeholder="Tell us about your event: number of days, ceremonies, live streaming, album…"></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn--wa" type="submit"><Icon name="whatsapp" /> Send on WhatsApp</button>
+          <p class="form-note">Or call us: <a href={telLink}>{site.phone.display}</a></p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById('enquiry-form') as HTMLFormElement | null;
+  if (form) {
+    const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea')];
+    const phone = form.querySelector<HTMLInputElement>('#f-phone')!;
+
+    /** "+91 98765-43210" / "098765 43210" -> "9876543210", or "" if not a valid Indian mobile */
+    const cleanPhone = (v: string) => {
+      let d = v.replace(/\D/g, '');
+      if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
+      if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+      return /^[6-9]\d{9}$/.test(d) ? d : '';
+    };
+    const checkPhone = () => phone.setCustomValidity(phone.value.trim() && !cleanPhone(phone.value) ? 'Invalid mobile number' : '');
+
+    // Keep aria-invalid and the error text in step with what is shown on screen.
+    // .user-invalid-fallback marks fields after a failed submit (the form uses novalidate).
+    const isShownInvalid = (el: Element) =>
+      el.matches(':user-invalid') || (el.classList.contains('user-invalid-fallback') && !(el as HTMLInputElement).validity.valid);
+    const sync = (el: Element) => {
+      if (!(el instanceof HTMLElement) || !el.matches('input, select, textarea')) return;
+      const invalid = isShownInvalid(el);
+      if (!invalid) el.classList.remove('user-invalid-fallback');
+      el.setAttribute('aria-invalid', String(invalid));
+      if (el.dataset.error && invalid) el.setAttribute('aria-describedby', el.dataset.error);
+      else el.removeAttribute('aria-describedby');
+    };
+    checkPhone();
+    fields.forEach((f) => f.setAttribute('aria-invalid', 'false'));
+    form.addEventListener('blur', (e) => sync(e.target as Element), true);
+    form.addEventListener('change', (e) => sync(e.target as Element), true);
+    form.addEventListener('input', (e) => {
+      if (e.target === phone) checkPhone();
+      sync(e.target as Element);
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      checkPhone();
+      const invalid = fields.filter((f) => !f.validity.valid);
+      if (invalid.length) {
+        invalid.forEach((f) => f.classList.add('user-invalid-fallback'));
+        fields.forEach(sync);
+        invalid[0].focus();
+        return;
+      }
+      const data = new FormData(form);
+      const get = (k: string) => String(data.get(k) || '').trim();
+      const lines = [`Hello ${form.dataset.studio}, I would like to enquire about a booking.`, ''];
+      lines.push(`Name: ${get('name')}`, `Mobile: ${cleanPhone(get('phone'))}`, `Event: ${get('type')}`);
+      if (get('date')) {
+        const d = new Date(get('date') + 'T00:00');
+        lines.push(`Date: ${d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}`);
+      }
+      if (get('place')) lines.push(`Location: ${get('place')}`);
+      if (get('message')) lines.push(`Message: ${get('message')}`);
+
+      const url = `https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(lines.join('\n'))}`;
+      const win = window.open(url, '_blank');
+      if (win) win.opener = null;
+      else window.location.href = url; // pop-up blocked: open WhatsApp in this tab
+    });
+  }
+</script>

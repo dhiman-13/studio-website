@@ -1,0 +1,70 @@
+---
+/* Frequently asked questions. Facts only: no prices or promises the studio has not confirmed.
+   Edit the questions and answers in the list below. */
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { site, waLink, telLink } from '../data/site.js';
+
+const areaList = site.areas.filter((a) => a !== site.address.village);
+const faqs = [
+  {
+    q: 'Which areas do you cover?',
+    a: `Our studio is in ${site.address.village} (${site.address.tehsil}, ${site.address.district}), and we cover weddings and events across ${areaList.slice(0, -1).join(', ')} and ${areaList.at(-1)}. Celebrating somewhere else? Just ask us.`,
+  },
+  {
+    q: 'Can relatives who live abroad watch the wedding?',
+    a: 'Yes. We stream your wedding live in HD and give you one private link to share with family. They can watch every ritual on a phone, laptop or smart TV, wherever they are.',
+  },
+  {
+    q: 'Do you do traditional or candid photography?',
+    a: 'Both. We take the classic family portraits your elders expect, and the natural, unposed moments: the laughter, the tears and the glances you will love looking back on.',
+  },
+  {
+    q: 'What do we receive after the wedding?',
+    a: 'It depends on the coverage you choose: edited photographs, a full-length wedding film, a short highlight film to share, printed photos, a designed wedding album and photo frames made at our studio.',
+  },
+  {
+    q: 'Do you cover pre-wedding shoots and smaller functions?',
+    a: 'Yes. We plan pre-wedding shoots at Morni Hills, Pinjore Gardens and around Chandigarh, and we cover roka, ring ceremonies, birthdays, anniversaries, jagrans and family functions.',
+  },
+  {
+    q: 'How much does wedding photography cost?',
+    a: 'Every celebration is different, so we share a quote once we know your dates, the events and the coverage you want. Send us the details on WhatsApp and we will reply with options.',
+  },
+  {
+    q: 'How do we book or check our date?',
+    a: `Send your date and venue on WhatsApp, call us on ${site.phone.display}, or fill in the enquiry form below. We confirm availability first, then plan the coverage with you.`,
+  },
+];
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<section id="faq" class="section section--paper" aria-labelledby="faq-title">
+  <div class="container faq-grid">
+    <div class="faq-side">
+      <SectionHead eyebrow="Good to know" title="Questions Families <em>Ask</em>" id="faq-title" left>
+        <p class="lead" style="margin-inline:0">Planning a wedding comes with a lot of questions. Here are the ones we hear most often.</p>
+      </SectionHead>
+      <div class="faq-help reveal">
+        <p><strong>Still have a question?</strong> We are happy to help.</p>
+        <div class="btn-row">
+          <a class="btn btn--wa" href={waLink('Hello S.K. Studio, I have a question about your services.')} target="_blank" rel="noopener"><Icon name="whatsapp" /> Ask on WhatsApp</a>
+          <a class="btn btn--outline" href={telLink}><Icon name="phone" /> Call us</a>
+        </div>
+      </div>
+    </div>
+    <div class="faq-list reveal" style="--i:1">
+      {faqs.map((f, i) => (
+        <details class="faq" open={i === 0}>
+          <summary><span>{f.q}</span><span class="faq__icon" aria-hidden="true"></span></summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+</section>

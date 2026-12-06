@@ -1,0 +1,41 @@
+---
+/* "Why families choose us": a short, customer-first promise with two framed photos */
+import Photo from './Photo.astro';
+import { inCategory } from '../lib/photos.js';
+
+const big = inCategory('candid')[0] || inCategory('wedding')[0];
+const small = inCategory('prewedding')[0] || inCategory('wedding')[1];
+const pillars = [
+  { title: 'Traditional & candid, together', text: 'The family portraits your elders expect, and the natural, unposed moments you will love looking back on.' },
+  { title: 'Nobody is left out', text: 'HD live streaming lets relatives in other cities and abroad watch every ritual as it happens.' },
+  { title: 'Made to last', text: 'Prints, designed wedding albums and photo frames made at our own studio, ready to pass down.' },
+];
+---
+<section id="promise" class="section promise" aria-labelledby="promise-title">
+  <div class="container">
+    <div class="promise__grid">
+      <div class="promise__text reveal">
+        <span class="eyebrow">Why families choose us</span>
+        <h2 id="promise-title">You live your wedding.<br /><em>We keep every moment.</em></h2>
+        <div class="rule rule--left" aria-hidden="true"><span></span></div>
+        <p class="lead" style="margin-inline:0">
+          A wedding happens once: the pheras, the vidaai, your grandmother's smile, your friends on the dance floor.
+          We make sure none of it is missed, so you can stay in the moment with the people you love.
+        </p>
+      </div>
+      <div class="promise__photos reveal" style="--i:1">
+        <div class="promise__big ornate"><Photo photo={big} label="Candid wedding photo" ratio="4/5" sizes="(min-width: 960px) 380px, 70vw" /></div>
+        <div class="promise__small"><Photo photo={small} label="Pre-wedding photo" ratio="1/1" sizes="(min-width: 960px) 220px, 40vw" /></div>
+      </div>
+    </div>
+    <ol class="pillars">
+      {pillars.map((p, i) => (
+        <li class="reveal" style={`--i:${i}`}>
+          <span class="pillars__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3>{p.title}</h3>
+          <p>{p.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,19 @@
+---
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { site } from '../data/site.js';
+---
+<section id="areas" class="section section--rose" aria-labelledby="areas-title">
+  <div class="container">
+    <SectionHead eyebrow="Areas we cover" title="Weddings Across Ambala, Panchkula &amp; Chandigarh" id="areas-title">
+      <p class="lead">
+        From our studio in Raiwali (Ambala district) we cover weddings, pre-wedding shoots and celebrations across the region, including:
+      </p>
+    </SectionHead>
+    <ul class="areas reveal">
+      {site.areas.map((a, i) => (
+        <li class:list={{ 'is-home': i === 0 }} style={`--i:${i}`}><Icon name="pin" />{a}</li>
+      ))}
+    </ul>
+  </div>
+</section>

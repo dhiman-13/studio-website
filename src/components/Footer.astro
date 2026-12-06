@@ -1,0 +1,57 @@
+---
+import Icon from './Icon.astro';
+import { site, isSet, addressLine, telLink, waLink, socialLinks, directionsLink } from '../data/site.js';
+const year = new Date().getFullYear();
+const links = [
+  { href: '/#services', label: 'Services' },
+  { href: '/gallery', label: 'Full gallery' },
+  { href: '/#films', label: 'Films' },
+  { href: '/#live-streaming', label: 'Live streaming' },
+  { href: '/#about', label: 'About us' },
+  { href: '/#contact', label: 'Contact & directions' },
+  { href: '/privacy', label: 'Privacy' },
+];
+---
+<footer class="site-footer on-dark">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h2>{site.name}</h2>
+        <address>
+          <p>{addressLine()}</p>
+          <p>Phone: <a href={telLink}>{site.phone.display}</a><br />
+            WhatsApp: <a href={waLink()} target="_blank" rel="noopener">{site.phone.display}</a>
+            {isSet(site.email) && (<><br />Email: <a href={`mailto:${site.email}`}>{site.email}</a></>)}
+          </p>
+        </address>
+        <p><a href={directionsLink} target="_blank" rel="noopener">Get directions on Google Maps</a></p>
+      </div>
+      <div>
+        <h2>Quick links</h2>
+        <ul class="footer-links">
+          {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h2>Opening hours</h2>
+        <p>{isSet(site.hours.text) ? site.hours.text : 'Please call or WhatsApp to confirm timings before visiting.'}</p>
+        <p>Weddings and events covered across Ambala, Panchkula and Chandigarh.</p>
+        {socialLinks.length > 0 && (
+          <ul class="socials">
+            {socialLinks.map((s) => (
+              <li><a href={s.url} target="_blank" rel="noopener" aria-label={`${site.name} on ${s.label}`}><Icon name={s.key} /></a></li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>{year}</span> {site.name}, {site.address.village}</span>
+      <span>Wedding photography · Cinematic films · Live streaming</span>
+    </div>
+  </div>
+</footer>
+<script>
+  // Keep the copyright year current even if the site is not rebuilt for a while
+  document.querySelectorAll('[data-year]').forEach((el) => (el.textContent = String(new Date().getFullYear())));
+</script>

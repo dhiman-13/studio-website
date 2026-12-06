@@ -1,0 +1,21 @@
+---
+/* Full-width closing invitation, over a photo when one is available */
+import Icon from './Icon.astro';
+import { site, waLink, telLink } from '../data/site.js';
+import { inCategory, srcset, photoUrl } from '../lib/photos.js';
+const bg = inCategory('wedding').find((p: any) => p.width >= p.height && p !== inCategory('wedding')[0]) || inCategory('prewedding')[1];
+---
+<section class="cta-band on-dark" aria-labelledby="cta-title">
+  {bg && (
+    <img class="cta-band__bg" src={photoUrl(bg, 960)} srcset={srcset(bg)} sizes="100vw" alt="" loading="lazy" decoding="async" width={bg.width} height={bg.height} />
+  )}
+  <div class="container cta-band__inner reveal">
+    <span class="eyebrow">Planning a wedding or celebration?</span>
+    <h2 id="cta-title">Let's talk about <em>your</em> day.</h2>
+    <p class="hero__hi hi" lang="hi">{site.heroHindiLine}</p>
+    <div class="btn-row" style="justify-content:center">
+      <a class="btn btn--gold" href={waLink()} target="_blank" rel="noopener"><Icon name="whatsapp" /> Check Your Date</a>
+      <a class="btn btn--ghost-light" href={telLink}><Icon name="phone" /> {site.phone.display}</a>
+    </div>
+  </div>
+</section>

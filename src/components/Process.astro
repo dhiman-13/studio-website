@@ -1,0 +1,34 @@
+---
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { waLink } from '../data/site.js';
+
+const steps = [
+  { icon: 'whatsapp', title: 'Check your date', text: 'Call or WhatsApp us with your date and venue, and we will confirm our availability.' },
+  { icon: 'album', title: 'Plan your coverage', text: 'Visit the studio or talk on the phone to choose photos, films, live streaming and albums.' },
+  { icon: 'camera', title: 'We capture your day', text: 'Our team covers every ritual and the moments in between, and streams it live if you wish.' },
+  { icon: 'frame', title: 'Relive it forever', text: 'Receive your photographs, films and a designed album to keep for generations.' },
+];
+---
+<section id="process" class="section section--rose" aria-labelledby="process-title">
+  <div class="container">
+    <SectionHead eyebrow="How it works" title="From First Call to Final Album" id="process-title">
+      <p class="lead">Booking your photographer should be the easiest part of wedding planning.</p>
+    </SectionHead>
+    <ol class="process">
+      {steps.map((s, i) => (
+        <li class="reveal" style={`--i:${i}`}>
+          <span class="process__icon"><Icon name={s.icon} /></span>
+          <span class="process__num" aria-hidden="true">Step {i + 1}</span>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="center">
+      <a class="btn btn--maroon" href={waLink('Hello S.K. Studio, I would like to check your availability. My date: ')} target="_blank" rel="noopener">
+        <Icon name="whatsapp" /> Start with step one
+      </a>
+    </p>
+  </div>
+</section>

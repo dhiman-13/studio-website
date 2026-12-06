@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GalleryGrid from '../components/GalleryGrid.astro';
+import Icon from '../components/Icon.astro';
+import { site, waLink } from '../data/site.js';
+import { galleryPhotos } from '../lib/photos.js';
+const photos = galleryPhotos();
+---
+<BaseLayout
+  title={`Wedding Photo Gallery | ${site.name}, Wedding Photographers & Filmmakers`}
+  description={`Wedding, pre-wedding, candid and event photography by ${site.name}, covering weddings across Ambala, Panchkula and Chandigarh, plus photo frames made in our own studio.`}
+  bodyClass="page-top"
+>
+  <div class="page-hero on-dark">
+    <div class="container">
+      <span class="eyebrow">Moments we've captured</span>
+      <h1>Wedding &amp; Event Photo Gallery</h1>
+      <p>Weddings, pre-wedding shoots, candid moments, celebrations and frames by {site.name}.</p>
+    </div>
+  </div>
+  <section class="section" aria-label="Photos">
+    <div class="container">
+      <GalleryGrid photos={photos} eager={8} />
+      <div class="center btn-row" style="justify-content:center">
+        <a class="btn btn--wa" href={waLink('Hello S.K. Studio, I saw your gallery and would like to check dates for my event.')} target="_blank" rel="noopener"><Icon name="whatsapp" /> Check dates on WhatsApp</a>
+        <a class="btn btn--outline" href="/#films">Watch our films</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
